@@ -46,6 +46,23 @@ func TestSecureHeaders(t *testing.T) {
 	}
 }
 
+func TestRateLimitExemptsSwagger(t *testing.T) {
+	app := &application{}
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	h := app.rateLimit(next)
+	for i := 0; i < 10; i++ {
+		rr := httptest.NewRecorder()
+		req := httptest.NewRequest("GET", "/swagger/doc.json", nil)
+		req.RemoteAddr = "10.0.0.1:1234"
+		h.ServeHTTP(rr, req)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("request %d: got %d, want 200", i, rr.Code)
+		}
+	}
+}
+
 func TestEnableCORSPreflight(t *testing.T) {
 	app := &application{
 		config: config{origins: []string{"http://localhost:3000"}},

@@ -113,6 +113,12 @@ func (rl *rateLimiter) cleanupOldClients() {
 // Global per-client rate limit middleware (2 req/sec, burst allowance 4)
 func (app *application) rateLimit(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Swagger UI loads several static assets plus doc.json in one burst;
+		// rate-limiting the docs makes the page fail to render.
+		if strings.HasPrefix(r.URL.Path, "/swagger") {
+			next.ServeHTTP(w, r)
+			return
+		}
 		key := clientKey(r)
 		limiter := app.limiter.getClient(key, rate.Limit(2), 4)
 
