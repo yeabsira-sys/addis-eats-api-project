@@ -12,14 +12,14 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/auth"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/jobs"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/menu"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/notify"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/order"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/storage"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/stream"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/user"
+	"github.com/yeabsira-sys/addis-eats-project/internal/auth"
+	"github.com/yeabsira-sys/addis-eats-project/internal/jobs"
+	"github.com/yeabsira-sys/addis-eats-project/internal/menu"
+	"github.com/yeabsira-sys/addis-eats-project/internal/notify"
+	"github.com/yeabsira-sys/addis-eats-project/internal/order"
+	"github.com/yeabsira-sys/addis-eats-project/internal/storage"
+	"github.com/yeabsira-sys/addis-eats-project/internal/stream"
+	"github.com/yeabsira-sys/addis-eats-project/internal/user"
 )
 
 type testClient struct {

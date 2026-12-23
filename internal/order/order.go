@@ -4,8 +4,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/delivery"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/menu"
+	"github.com/yeabsira-sys/addis-eats-project/internal/delivery"
+	"github.com/yeabsira-sys/addis-eats-project/internal/menu"
 )
 
 var (

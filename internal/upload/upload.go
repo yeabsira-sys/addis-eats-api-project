@@ -10,7 +10,7 @@ import (
 	"mime/multipart"
 	"net/http"
 
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/validator"
+	"github.com/yeabsira-sys/addis-eats-project/internal/validator"
 )
 
 // AllowedTypes maps verified MIME types to safe file extensions.

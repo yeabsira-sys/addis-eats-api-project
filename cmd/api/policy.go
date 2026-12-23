@@ -1,10 +1,10 @@
 package main
 
 import (
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/auth"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/menu"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/order"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/user"
+	"github.com/yeabsira-sys/addis-eats-project/internal/auth"
+	"github.com/yeabsira-sys/addis-eats-project/internal/menu"
+	"github.com/yeabsira-sys/addis-eats-project/internal/order"
+	"github.com/yeabsira-sys/addis-eats-project/internal/user"
 )
 
 // canView evaluates object-level read permissions (Gate 3 - BOLA Defense).

@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/auth"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/stream"
+	"github.com/yeabsira-sys/addis-eats-project/internal/auth"
+	"github.com/yeabsira-sys/addis-eats-project/internal/stream"
 	"github.com/coder/websocket"
 )
 

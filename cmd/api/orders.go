@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/delivery"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/menu"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/notify"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/order"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/user"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/validator"
+	"github.com/yeabsira-sys/addis-eats-project/internal/delivery"
+	"github.com/yeabsira-sys/addis-eats-project/internal/menu"
+	"github.com/yeabsira-sys/addis-eats-project/internal/notify"
+	"github.com/yeabsira-sys/addis-eats-project/internal/order"
+	"github.com/yeabsira-sys/addis-eats-project/internal/user"
+	"github.com/yeabsira-sys/addis-eats-project/internal/validator"
 )
 
 type createOrderRequest struct {

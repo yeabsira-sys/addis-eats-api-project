@@ -9,7 +9,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/user"
+	"github.com/yeabsira-sys/addis-eats-project/internal/user"
 )
 
 var ErrInvalidToken = errors.New("invalid or expired token")

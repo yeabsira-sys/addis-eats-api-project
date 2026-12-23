@@ -3,8 +3,8 @@ package main
 import (
 	"net/http"
 
-	_ "github.com/IBT-MERN-STACK/addis-eats-backend/docs"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/user"
+	_ "github.com/yeabsira-sys/addis-eats-project/docs"
+	"github.com/yeabsira-sys/addis-eats-project/internal/user"
 	httpSwagger "github.com/swaggo/http-swagger"
 )
 

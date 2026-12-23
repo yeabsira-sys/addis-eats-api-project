@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/auth"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/user"
+	"github.com/yeabsira-sys/addis-eats-project/internal/auth"
+	"github.com/yeabsira-sys/addis-eats-project/internal/user"
 	"golang.org/x/time/rate"
 )
 

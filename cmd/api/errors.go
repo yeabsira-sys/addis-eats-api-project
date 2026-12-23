@@ -7,9 +7,9 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/menu"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/order"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/validator"
+	"github.com/yeabsira-sys/addis-eats-project/internal/menu"
+	"github.com/yeabsira-sys/addis-eats-project/internal/order"
+	"github.com/yeabsira-sys/addis-eats-project/internal/validator"
 )
 
 func (app *application) serverError(w http.ResponseWriter, r *http.Request, err error) {

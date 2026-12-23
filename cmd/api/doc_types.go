@@ -3,8 +3,8 @@ package main
 import (
 	"time"
 
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/menu"
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/order"
+	"github.com/yeabsira-sys/addis-eats-project/internal/menu"
+	"github.com/yeabsira-sys/addis-eats-project/internal/order"
 )
 
 type DishListResponse struct {

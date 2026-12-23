@@ -4,7 +4,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/upload"
+	"github.com/yeabsira-sys/addis-eats-project/internal/upload"
 )
 
 // @Summary Upload Dish Image

@@ -1,4 +1,4 @@
-module github.com/IBT-MERN-STACK/addis-eats-backend
+module github.com/yeabsira-sys/addis-eats-project
 
 go 1.27.3
 
