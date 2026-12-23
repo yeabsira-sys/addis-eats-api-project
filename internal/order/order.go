@@ -9,7 +9,7 @@ import (
 )
 
 var (
-	ErrNotFound      = errors.New("order not found")
+	ErrNotFound   = errors.New("order not found")
 	ErrEmptyOrder = errors.New("order must contain at least one item")
 )
 
@@ -28,12 +28,12 @@ type Order struct {
 // New constructs a clean, valid Order domain struct bound to the authenticated user ID.
 func New(userID, area, phone string, items []menu.Dish) Order {
 	return Order{
-		UserID:    userID,
-		Area:      area,
-		Phone:     Phone(phone),
-		Items:     items,
-		Status:    StatusPlaced,
-		PlacedAt:  time.Now().UTC(),
+		UserID:   userID,
+		Area:     area,
+		Phone:    Phone(phone),
+		Items:    items,
+		Status:   StatusPlaced,
+		PlacedAt: time.Now().UTC(),
 	}
 }
 
@@ -44,7 +44,6 @@ type Store interface {
 	Page(f Filter, page, limit int) ([]Order, int, error) // Added Page signature
 	UpdateStatus(id string, newStatus Status) (Order, error)
 }
-
 
 // ComputeTotal calculates pricing, 5% service fees, and delivery fees.
 // TEACHING NOTE: Pricing logic is calculated on the server using validated dish data.
@@ -59,7 +58,8 @@ func (o *Order) ComputeTotal() (int, error) {
 		subtotal += item.PriceSantim
 	}
 
-	serviceFee := int(float64(subtotal) * 0.05)
+	// Integer-only fee arithmetic: 5% of subtotal, rounded down to the santim.
+	serviceFee := subtotal * 5 / 100
 
 	deliveryFee := 0
 	if subtotal < 50000 { // Free delivery for subtotals >= 50,000 santim (500 ETB)

@@ -514,10 +514,10 @@
                             "$ref": "#/definitions/main.ErrorResponse"
                         }
                     },
-                    "409": {
-                        "description": "Conflict",
+                    "422": {
+                        "description": "Unprocessable Entity",
                         "schema": {
-                            "$ref": "#/definitions/main.ErrorResponse"
+                            "$ref": "#/definitions/main.ValidationErrorResponse"
                         }
                     }
                 }
@@ -647,6 +647,12 @@
                 "price_santim": {
                     "description": "Money is represented in integer santim to avoid floating-point errors",
                     "type": "integer"
+                },
+                "is_available": {
+                    "type": "boolean"
+                },
+                "restaurant_id": {
+                    "type": "string"
                 }
             }
         },

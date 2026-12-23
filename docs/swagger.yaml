@@ -75,6 +75,8 @@ definitions:
       image_url:
         description: Dynamically generated public GET URL; omitted when no image exists
         type: string
+      is_available:
+        type: boolean
       is_fasting:
         type: boolean
       name:
@@ -83,6 +85,8 @@ definitions:
         description: Money is represented in integer santim to avoid floating-point
           errors
         type: integer
+      restaurant_id:
+        type: string
     type: object
   order.Order:
     properties:
@@ -460,10 +464,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/main.ErrorResponse'
-        "409":
-          description: Conflict
+        "422":
+          description: Unprocessable Entity
           schema:
-            $ref: '#/definitions/main.ErrorResponse'
+            $ref: '#/definitions/main.ValidationErrorResponse'
       security:
       - bearerAuth: []
       summary: Update order status

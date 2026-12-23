@@ -15,14 +15,16 @@ var SortFields = []string{"name", "-name", "price", "-price"}
 // STRUCT TAGS (-): Notice `CostSantim` is tagged as `json:"-"`. This ensures internal profit
 // margins or wholesale costs are never leaked over the public JSON network boundary.
 type Dish struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	PriceSantim int    `json:"price_santim"` // Money is represented in integer santim to avoid floating-point errors
-	IsFasting   bool   `json:"is_fasting"`
-	CostSantim  int    `json:"-"`                   // Excluded from public JSON serialization
-	ImageKey    string `json:"-"`                   // Internal storage key (e.g. 7f3a9c21.jpg), hidden from JSON serialization
-	ImageType   string `json:"-"`                   // Verified MIME type (e.g. image/jpeg), hidden from JSON serialization
-	ImageURL    string `json:"image_url,omitempty"` // Dynamically generated public GET URL; omitted when no image exists
+	ID           string `json:"id"`
+	RestaurantID string `json:"restaurant_id"`
+	Name         string `json:"name"`
+	PriceSantim  int    `json:"price_santim"` // Money is represented in integer santim to avoid floating-point errors
+	IsFasting    bool   `json:"is_fasting"`
+	IsAvailable  bool   `json:"is_available"`
+	CostSantim   int    `json:"-"`                   // Excluded from public JSON serialization
+	ImageKey     string `json:"-"`                   // Internal storage key (e.g. 7f3a9c21.jpg), hidden from JSON serialization
+	ImageType    string `json:"-"`                   // Verified MIME type (e.g. image/jpeg), hidden from JSON serialization
+	ImageURL     string `json:"image_url,omitempty"` // Dynamically generated public GET URL; omitted when no image exists
 }
 
 // Query encapsulates filtering and sorting parameters passed down to the storage layer [11].

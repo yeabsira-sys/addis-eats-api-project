@@ -61,13 +61,13 @@ func (app *application) streamOrderStatus(w http.ResponseWriter, r *http.Request
 	// 2. Fetch order and verify object permissions before protocol upgrade
 	id, err := readID(r)
 	if err != nil {
-		app.notFound(w, "order not found")
+		app.notFound(w, r, "order not found")
 		return
 	}
 
 	o, err := app.orders.ByID(id)
 	if err != nil {
-		app.notFound(w, "order not found")
+		app.notFound(w, r, "order not found")
 		return
 	}
 
@@ -75,7 +75,7 @@ func (app *application) streamOrderStatus(w http.ResponseWriter, r *http.Request
 	claims.Subject = userID
 
 	if !app.canView(claims, o) {
-		app.notFound(w, "order not found")
+		app.notFound(w, r, "order not found")
 		return
 	}
 

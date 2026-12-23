@@ -56,15 +56,36 @@ func (app *application) handleError(w http.ResponseWriter, r *http.Request, err 
 		})
 	case errors.Is(err, order.ErrIllegalTransition):
 		loggerFrom(r).Info("illegal state transition", "err", err.Error())
-		writeJSON(w, http.StatusConflict, envelope{
+		writeJSON(w, http.StatusUnprocessableEntity, envelope{
 			"error": map[string]any{
-				"message":    err.Error(),
+				"message":    "the order state does not allow this transition",
+				"fields":     map[string]string{"status": err.Error()},
 				"request_id": requestIDFrom(r),
 			},
 		})
 	default:
 		app.serverError(w, r, err)
 	}
+}
+
+// badRequest emits a 400 for malformed input (bad JSON, unknown fields, bad query).
+func (app *application) badRequest(w http.ResponseWriter, r *http.Request, msg string) {
+	writeJSON(w, http.StatusBadRequest, envelope{
+		"error": map[string]any{
+			"message":    msg,
+			"request_id": requestIDFrom(r),
+		},
+	})
+}
+
+// notFound emits a 404 that is deliberately indistinguishable from "not yours".
+func (app *application) notFound(w http.ResponseWriter, r *http.Request, msg string) {
+	writeJSON(w, http.StatusNotFound, envelope{
+		"error": map[string]any{
+			"message":    msg,
+			"request_id": requestIDFrom(r),
+		},
+	})
 }
 
 func (app *application) invalidCredentials(w http.ResponseWriter, r *http.Request) {

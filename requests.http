@@ -1,5 +1,21 @@
-### 1. Multiple Validation Failures (Expect 422 with 3 Field Errors)
+# Addis Eats API - manual smoke requests
+# Start the API: JWT_SECRET=0123456789abcdef go run ./cmd/api
+
+### Login as customer (copy access_token into @token below)
+POST http://localhost:8080/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "0911223344",
+  "password": "Customer123!"
+}
+
+### @token = paste access_token here
+@token = replace-me
+
+### 1. Validation failures (422 with three field errors)
 POST http://localhost:8080/v1/orders
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -8,22 +24,9 @@ Content-Type: application/json
   "dish_ids": ["d1", "d1"]
 }
 
-# Expect: HTTP 422 Unprocessable Entity
-# Response:
-# {
-#   "error": {
-#     "message": "the request was not valid",
-#     "fields": {
-#       "area": "must be a served delivery area",
-#       "dish_ids": "must not contain duplicates",
-#       "phone": "must be a valid TeleBirr number"
-#     }
-#   }
-# }
-
-
-### 2. Normalised Phone Success (+251911223344 -> 0911223344)
+### 2. Normalised phone success (201; +251911223344 -> 0911223344)
 POST http://localhost:8080/v1/orders
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -32,11 +35,9 @@ Content-Type: application/json
   "dish_ids": ["d1", "d2"]
 }
 
-# Expect: HTTP 201 Created -> "phone": "0911223344"
-
-
-### 3. Unknown Dish ID (Expect 422 Unprocessable Entity)
+### 3. Unknown dish ID (422 with fields.dish_ids)
 POST http://localhost:8080/v1/orders
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -44,6 +45,3 @@ Content-Type: application/json
   "phone": "0911223344",
   "dish_ids": ["d999"]
 }
-
-# Expect: HTTP 422 Unprocessable Entity
-# Response: {"error":{"fields":{"dish_ids":"dish d999 does not exist"},"message":"the request was not valid"}}

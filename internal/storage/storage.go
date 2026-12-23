@@ -135,4 +135,3 @@ func (s *LocalStore) Delete(ctx context.Context, key string) error {
 
 	return nil
 }
-

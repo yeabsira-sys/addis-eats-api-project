@@ -525,10 +525,10 @@ const docTemplate = `{
                             "$ref": "#/definitions/main.ErrorResponse"
                         }
                     },
-                    "409": {
-                        "description": "Conflict",
+                    "422": {
+                        "description": "Unprocessable Entity",
                         "schema": {
-                            "$ref": "#/definitions/main.ErrorResponse"
+                            "$ref": "#/definitions/main.ValidationErrorResponse"
                         }
                     }
                 }
@@ -649,6 +649,9 @@ const docTemplate = `{
                     "description": "Dynamically generated public GET URL; omitted when no image exists",
                     "type": "string"
                 },
+                "is_available": {
+                    "type": "boolean"
+                },
                 "is_fasting": {
                     "type": "boolean"
                 },
@@ -658,6 +661,9 @@ const docTemplate = `{
                 "price_santim": {
                     "description": "Money is represented in integer santim to avoid floating-point errors",
                     "type": "integer"
+                },
+                "restaurant_id": {
+                    "type": "string"
                 }
             }
         },

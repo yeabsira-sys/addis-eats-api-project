@@ -76,7 +76,7 @@ func (app *application) createOrder(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&in); err != nil {
-		app.badRequest(w, "malformed JSON payload or unknown field")
+		app.badRequest(w, r, "malformed JSON payload or unknown field")
 		return
 	}
 
@@ -168,19 +168,19 @@ func (app *application) showOrder(w http.ResponseWriter, r *http.Request) {
 
 	id, err := readID(r)
 	if err != nil {
-		app.notFound(w, "order not found")
+		app.notFound(w, r, "order not found")
 		return
 	}
 
 	o, err := app.orders.ByID(id)
 	if err != nil {
-		app.notFound(w, "order not found")
+		app.notFound(w, r, "order not found")
 		return
 	}
 
 	// BOLA Check: Return 404 Not Found (NOT 403) when an unowned resource is requested.
 	if !app.canView(claims, o) {
-		app.notFound(w, "order not found")
+		app.notFound(w, r, "order not found")
 		return
 	}
 
@@ -210,13 +210,13 @@ func (app *application) listOrders(w http.ResponseWriter, r *http.Request) {
 
 	page, err := readInt(qs, "page", 1)
 	if err != nil || page < 1 {
-		app.badRequest(w, "page must be a positive integer")
+		app.badRequest(w, r, "page must be a positive integer")
 		return
 	}
 
 	limit, err := readInt(qs, "limit", 20)
 	if err != nil || limit < 1 {
-		app.badRequest(w, "limit must be a positive integer")
+		app.badRequest(w, r, "limit must be a positive integer")
 		return
 	}
 	limit = min(limit, 100)
@@ -268,7 +268,7 @@ func (app *application) listOrders(w http.ResponseWriter, r *http.Request) {
 // @Failure		400		{object}	ErrorResponse
 // @Failure		401		{object}	ErrorResponse
 // @Failure		404		{object}	ErrorResponse
-// @Failure		409		{object}	ErrorResponse
+// @Failure		422		{object}	ValidationErrorResponse
 // @Router			/v1/orders/{id} [patch]
 func (app *application) patchOrder(w http.ResponseWriter, r *http.Request) {
 	claims, ok := authenticatedUserFrom(r)
@@ -279,18 +279,18 @@ func (app *application) patchOrder(w http.ResponseWriter, r *http.Request) {
 
 	id, err := readID(r)
 	if err != nil {
-		app.notFound(w, "order not found")
+		app.notFound(w, r, "order not found")
 		return
 	}
 
 	o, err := app.orders.ByID(id)
 	if err != nil {
-		app.notFound(w, "order not found")
+		app.notFound(w, r, "order not found")
 		return
 	}
 
 	if !app.canModify(claims, o) {
-		app.notFound(w, "order not found")
+		app.notFound(w, r, "order not found")
 		return
 	}
 
@@ -298,7 +298,7 @@ func (app *application) patchOrder(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&in); err != nil {
-		app.badRequest(w, "malformed JSON payload")
+		app.badRequest(w, r, "malformed JSON payload")
 		return
 	}
 

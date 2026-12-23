@@ -18,14 +18,14 @@ type MemoryStore struct {
 func NewMemoryStore() DishReader {
 	return &MemoryStore{
 		dishes: []Dish{
-			{ID: "d1", Name: "Doro Wat", PriceSantim: 18500, IsFasting: false, CostSantim: 12000},
-			{ID: "d2", Name: "Shiro", PriceSantim: 12000, IsFasting: true, CostSantim: 6000},
-			{ID: "d3", Name: "Tibs", PriceSantim: 24000, IsFasting: false, CostSantim: 15000},
-			{ID: "d4", Name: "Injera Basket", PriceSantim: 4500, IsFasting: true, CostSantim: 2000},
-			{ID: "d5", Name: "Misir Wot", PriceSantim: 11000, IsFasting: true, CostSantim: 5500},
-			{ID: "d6", Name: "Gomen", PriceSantim: 9500, IsFasting: true, CostSantim: 4000},
-			{ID: "d7", Name: "Kitfo", PriceSantim: 26000, IsFasting: false, CostSantim: 17000},
-			{ID: "d8", Name: "Bayeinetu", PriceSantim: 16000, IsFasting: true, CostSantim: 9000},
+			{ID: "d1", RestaurantID: "u-9c5d", IsAvailable: true, Name: "Doro Wat", PriceSantim: 18500, IsFasting: false, CostSantim: 12000},
+			{ID: "d2", RestaurantID: "u-9c5d", IsAvailable: true, Name: "Shiro", PriceSantim: 12000, IsFasting: true, CostSantim: 6000},
+			{ID: "d3", RestaurantID: "u-9c5d", IsAvailable: true, Name: "Tibs", PriceSantim: 24000, IsFasting: false, CostSantim: 15000},
+			{ID: "d4", RestaurantID: "u-9c5d", IsAvailable: true, Name: "Injera Basket", PriceSantim: 4500, IsFasting: true, CostSantim: 2000},
+			{ID: "d5", RestaurantID: "u-9c5d", IsAvailable: true, Name: "Misir Wot", PriceSantim: 11000, IsFasting: true, CostSantim: 5500},
+			{ID: "d6", RestaurantID: "u-9c5d", IsAvailable: true, Name: "Gomen", PriceSantim: 9500, IsFasting: true, CostSantim: 4000},
+			{ID: "d7", RestaurantID: "u-9c5d", IsAvailable: true, Name: "Kitfo", PriceSantim: 26000, IsFasting: false, CostSantim: 17000},
+			{ID: "d8", RestaurantID: "u-9c5d", IsAvailable: true, Name: "Bayeinetu", PriceSantim: 16000, IsFasting: true, CostSantim: 9000},
 		},
 	}
 }
