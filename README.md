@@ -146,7 +146,7 @@ addis-eats-api/
 Package rules verified with `go list`:
 
 - `internal/*` never imports `cmd/*`.
-- No `internal` package imports `net/http` except `internal/stream`, which needs the WebSocket upgrade. (`internal/menu` uses `image`? no; `internal/upload` imports `net/http` only for `DetectContentType` — see `findings.txt` triage; it is a pure content-sniffing helper today and can move behind a small MIME helper if stricter layering is required.)
+- No `internal` package imports `net/http` except `internal/upload`, which uses `http.DetectContentType` as a pure MIME-sniffing helper (see `findings.txt` triage). `internal/stream` uses `github.com/coder/websocket` and does not import `net/http`.
 - Domain dependencies point inward: `order` depends on `menu` and `delivery`; `menu` depends on nothing.
 
 Read a request from `cmd/api/routes.go`, through the middleware chain, to the

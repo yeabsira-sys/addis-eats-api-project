@@ -236,8 +236,8 @@ never database-specific errors.
 | Services | `internal/storage`, `internal/notify`, `internal/jobs`, `internal/stream`, `internal/upload`, `internal/auth` | Outside world behind interfaces |
 
 Dependency rule: domain packages never import `cmd`; no `internal` package
-imports `net/http` except `stream` (WebSocket upgrade) and `upload` (pure
-`DetectContentType` helper, noted in `findings.txt`). `internal` is enforced by
+imports `net/http` except `upload` (pure `DetectContentType` helper, noted in
+`findings.txt`); `stream` uses the WebSocket library type directly. `internal` is enforced by
 the Go compiler, so domain types can change freely without a public API.
 
 ### One request traced: `PATCH /v1/orders/{id}` → `{ "status": "cancelled" }`
