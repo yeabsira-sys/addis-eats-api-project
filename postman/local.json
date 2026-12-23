@@ -1,0 +1,42 @@
+{
+  "id": "f20d133a-b712-423c-b1a6-05b2bff4c807",
+  "name": "local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "enabled": true
+    },
+    {
+      "key": "customerToken",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "courierToken",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "restaurantToken",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "streamTicket",
+      "value": "",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

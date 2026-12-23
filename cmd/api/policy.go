@@ -53,11 +53,10 @@ func (app *application) canModify(claims *auth.Claims, o order.Order) bool {
 }
 
 // canModifyDish evaluates write permissions for restaurant menu assets.
-// Ensures only users holding the 'restaurant' role can upload or alter dish images.
+// A restaurant may only alter a dish that belongs to its own menu.
 func (app *application) canModifyDish(claims *auth.Claims, d menu.Dish) bool {
-	if claims == nil {
+	if claims == nil || user.Role(claims.Role) != user.RoleRestaurant {
 		return false
 	}
-
-	return user.Role(claims.Role) == user.RoleRestaurant
+	return d.RestaurantID == claims.Subject
 }

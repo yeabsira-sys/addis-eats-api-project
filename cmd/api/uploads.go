@@ -32,29 +32,32 @@ func (app *application) uploadDishImage(w http.ResponseWriter, r *http.Request) 
 
 	id, err := readID(r)
 	if err != nil {
-		app.notFound(w, "dish not found")
+		app.notFound(w, r, "dish not found")
 		return
 	}
 
 	// Fetch target dish and enforce object-level ownership checks
 	d, err := app.dishes.ByID(id)
 	if err != nil {
-		app.notFound(w, "dish not found")
+		app.notFound(w, r, "dish not found")
 		return
 	}
 
-	
 	if !app.canModifyDish(claims, d) {
-		app.notFound(w, "dish not found") // Return 404 to prevent ID enumeration
+		app.notFound(w, r, "dish not found") // Return 404 to prevent ID enumeration
 		return
 	}
 
-	// Request Capping: Refuse payloads larger than 5 MB before reading bytes
-	r.Body = http.MaxBytesReader(w, r.Body, 5<<20)
+	// Request Capping: refuse payloads larger than the configured upload limit.
+	maxBytes := app.config.maxUploadBytes
+	if maxBytes <= 0 {
+		maxBytes = 5 << 20
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
 
 	// Memory Budgeting: Parse multipart form with a 2 MB memory cap (larger streams spill to disk)
 	if err := r.ParseMultipartForm(2 << 20); err != nil {
-		app.badRequest(w, "invalid or oversized upload")
+		app.badRequest(w, r, "invalid or oversized upload")
 		return
 	}
 
@@ -63,7 +66,7 @@ func (app *application) uploadDishImage(w http.ResponseWriter, r *http.Request) 
 
 	file, _, err := r.FormFile("image")
 	if err != nil {
-		app.badRequest(w, "image field is required")
+		app.badRequest(w, r, "image field is required")
 		return
 	}
 	defer file.Close()
@@ -112,19 +115,19 @@ func (app *application) showDishImage(w http.ResponseWriter, r *http.Request) {
 	// Look up image strictly by Dish ID rather than accepting client-supplied file paths
 	id, err := readID(r)
 	if err != nil {
-		app.notFound(w, "image not found")
+		app.notFound(w, r, "image not found")
 		return
 	}
 
 	d, err := app.dishes.ByID(id)
 	if err != nil || d.ImageKey == "" {
-		app.notFound(w, "image not found")
+		app.notFound(w, r, "image not found")
 		return
 	}
 
 	f, err := app.files.Open(r.Context(), d.ImageKey)
 	if err != nil {
-		app.notFound(w, "image not found")
+		app.notFound(w, r, "image not found")
 		return
 	}
 	defer f.Close()

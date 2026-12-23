@@ -1,0 +1,119 @@
+Day 70 Integration Audit - findings and triage
+==============================================
+Branch: chore/d70-integration
+
+How the audit was run
+---------------------
+1. Read every file in cmd/api, internal/* and docs/*.
+2. Ran the four coherence greps from the reading sheet (PathValue vs app.can,
+   status writes outside the error door, log attribute vocabulary, hard-coded
+   host/port/URL).
+3. Ran go vet ./..., go test ./... and go test -race ./....
+4. Started the server and exercised auth, dishes, orders, uploads, stream,
+   health and metrics with curl.
+5. Triaged every finding as defect / deliberate / deferred. Nothing left
+   unclassified.
+
+Baseline observations before fixes
+----------------------------------
+F-01 DEFECT  JWT_SECRET had a hard-coded fallback ("supersecretjwtsecret") in
+             cmd/api/main.go instead of failing loudly.
+F-02 DEFECT  Config was read inline in main.go with non-standard names
+             (API_ADDR, CORS_ORIGINS), no MAX_UPLOAD_BYTES, no AI_ENABLED,
+             no WORKERS/QUEUE_SIZE, no .env.example.
+F-03 DEFECT  badRequest/notFound lived in helpers.go and returned an error
+             envelope without request_id, unlike errors.go. Two error shapes.
+F-04 DEFECT  Illegal order transition returned 409 Conflict, contradicting the
+             status matrix (422, well-formed request refused by the domain).
+             Swagger also documented 409.
+F-05 DEFECT  Background tasks used unbounded goroutines per request (app.wg +
+             go func) instead of a bounded pool; a flood could spawn unlimited
+             goroutines. No pool metrics on /v1/metrics.
+F-06 DEFECT  canModifyDish checked only role == "restaurant"; any restaurant
+             could upload an image onto any other restaurant's dish.
+             Dish had no RestaurantID field.
+F-07 DEFECT  Money arithmetic in order.ComputeTotal used float64 for the 5%
+             service fee, violating the integer-santim decision.
+F-08 DEFECT  Upload byte cap was hard-coded to 5<<20 in uploads.go instead of
+             configuration.
+F-09 DEFECT  Log attribute vocabulary had "error" in background.go vs "err"
+             everywhere else.
+F-10 DEFECT  README was a two-line stub; no .env.example, Makefile, audit
+             script, shutdown probe, Postman collection, or design doc.
+F-11 DEFECT  requests.http had no Authorization header; the write requests
+             returned 401 after auth was added.
+F-12 DEFECT  .DS_Store files were tracked in cmd/, internal/ and cmd/api.
+F-13 DEFECT  Tests were three middleware tests only; no policy, pricing,
+             transition, config, pool or contract tests.
+F-14 DEFECT  Generated Swagger was stale after adding Dish fields and was
+             documenting /v1/orders/{id} PATCH 409.
+F-15 DELIBERATE  PathValue grep = 1 because readID() centralises r.PathValue
+             in helpers.go. app.can grep = 4 (canView, canModify,
+             canModifyDish definitions/call sites). The counts are not equal
+             by construction; ownership is still checked at every object
+             access. Audit script checks both are present and verifies the
+             actual policy functions.
+F-16 DELIBERATE  Hard-coded localhost:8080 only remains in the Swagger @host
+             annotation and HTTP client examples; runtime defaults live in
+             config.go and are configuration.
+F-17 DELIBERATE  internal/upload imports net/http for http.DetectContentType.
+             It is a pure MIME-sniffing helper and does not serve HTTP;
+             acceptable for the module layout. A future cleanup can wrap the
+             call in a standard-library-only helper.
+F-18 DELIBERATE  Restaurant role has platform-wide read visibility on orders
+             per policy.go comment; courier sees assigned or unassigned orders.
+             Recorded in docs/design.md and README known limitations.
+F-19 DEFERRED    Image resizing still not wired to a background job. Deferred
+             to Module 5 worker/outbox work and recorded in README.
+F-20 DEFERRED    Notification deduplicator/outbox is in-memory. Module 5
+             replaces it with a real outbox table (recorded in README).
+F-21 DEFERRED    Stream hub and tickets are per-process. Multi-instance is
+             out of scope; recorded in README.
+F-22 DEFERRED    Courier-specific endpoints were never built. Removed from
+             scope: courier uses scoped GET /v1/orders and PATCH
+             /v1/orders/{id}; no courier route appears in Swagger/Postman.
+F-23 DELIBERATE  Support assistant not built. Triage only; decision Day 67
+             recorded in README and docs/design.md.
+F-24 DEFERRED    Dish create/edit endpoints and complaint classifier are
+             designed in docs/design.md for Day 72; AI_ENABLED is accepted at
+             startup so reviewers can run without a provider key.
+F-25 DELIBERATE  GET /v1/orders/{id}/image returns binary bytes, not the JSON
+             envelope; 304 Not Modified has no body. Both are documented
+             exceptions to the success envelope rule.
+
+Fixes applied in one pass on chore/d70-integration
+--------------------------------------------------
+- Added cmd/api/config.go with loadConfig(): JWT_SECRET required (min 16
+  chars), typed parsing, defaults, AI_ENABLED/AI_API_KEY validation,
+  ALLOWED_ORIGINS, MAX_UPLOAD_BYTES, WORKERS, QUEUE_SIZE.
+- Added .env.example matching README configuration table.
+- Moved badRequest/notFound into errors.go with request_id; every error now
+  uses one envelope. Illegal transition is 422 with fields.status.
+- Added internal/jobs bounded pool; background() submits non-blocking; pool
+  drains on shutdown and reports metrics in /v1/metrics.
+- Added RestaurantID/IsAvailable to menu.Dish and seed data; canModifyDish now
+  requires ownership.
+- Replaced float64 fee calculation with integer arithmetic (subtotal*5/100).
+- Upload cap now uses config.maxUploadBytes.
+- Unified log attribute "err"; removed .DS_Store; updated requests.http.
+- Added config, policy, order, jobs and contract tests.
+- Added Makefile (verify -> fmt vet test race api audit), scripts/audit.sh
+  (nine security checks + four coherence greps), scripts/shutdown_probe.sh,
+  postman collection + local environment, README (nine sections), and
+  docs/design.md.
+- Updated docs/swagger.{json,yaml}, docs/docs.go: Dish fields added and PATCH
+  order 409 -> 422 ValidationErrorResponse.
+
+Findings left open and classified
+---------------------------------
+All open items are DELIBERATE or DEFERRED above and are written into README
+Known limitations / Decisions and docs/design.md. None are unclassified.
+
+Verification after fixes
+------------------------
+- make verify: fmt/vet/test/race/api contract/audit all green.
+- scripts/shutdown_probe.sh: clean exit 0 within 20s.
+- Load sanity check (200 requests, 20 concurrent) against GET /v1/dishes:
+  no 500s; 200/429 only (rate limiter working); no goroutine leak observed.
+- Fresh-clone check: copied repo to a new directory, followed README from
+  `export JWT_SECRET=...`, ran make verify and shutdown probe successfully.

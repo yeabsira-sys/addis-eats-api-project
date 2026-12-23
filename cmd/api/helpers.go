@@ -18,12 +18,12 @@ var errInvalidID = errors.New("invalid id format")
 type envelope map[string]any
 
 // loggerFrom retrieves the request-scoped *slog.Logger from context.
-// Safe fallback: Returns slog.Default() if context is missing a logger, avoiding nil pointer panics 
+// Safe fallback: Returns slog.Default() if context is missing a logger, avoiding nil pointer panics
 func loggerFrom(r *http.Request) *slog.Logger {
 	if l, ok := r.Context().Value(loggerKey).(*slog.Logger); ok && l != nil {
 		return l
 	}
-	return slog.Default() // Never return nil 
+	return slog.Default() // Never return nil
 }
 
 func newID() string {
@@ -41,18 +41,6 @@ func writeJSON(w http.ResponseWriter, status int, data envelope) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	w.Write(js)
-}
-
-func writeError(w http.ResponseWriter, status int, message string) {
-	writeJSON(w, status, envelope{"error": map[string]string{"message": message}})
-}
-
-func (app *application) notFound(w http.ResponseWriter, msg string) {
-	writeError(w, http.StatusNotFound, msg)
-}
-
-func (app *application) badRequest(w http.ResponseWriter, msg string) {
-	writeError(w, http.StatusBadRequest, msg)
 }
 
 func readID(r *http.Request) (string, error) {

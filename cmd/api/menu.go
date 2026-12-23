@@ -24,26 +24,26 @@ func (app *application) listDishes(w http.ResponseWriter, r *http.Request) {
 
 	page, err := readInt(qs, "page", 1)
 	if err != nil || page < 1 {
-		app.badRequest(w, "page must be a positive integer")
+		app.badRequest(w, r, "page must be a positive integer")
 		return
 	}
 
 	limit, err := readInt(qs, "limit", 20)
 	if err != nil || limit < 1 {
-		app.badRequest(w, "limit must be a positive integer")
+		app.badRequest(w, r, "limit must be a positive integer")
 		return
 	}
 	limit = min(limit, 100)
 
 	fastingVal, fastingOk := readBool(qs, "fasting")
 	if qs.Has("fasting") && !fastingOk {
-		app.badRequest(w, "fasting must be true or false")
+		app.badRequest(w, r, "fasting must be true or false")
 		return
 	}
 
 	sortVal, sortOk := readSort(qs, menu.SortFields, "name")
 	if !sortOk {
-		app.badRequest(w, "unknown sort: "+sortVal)
+		app.badRequest(w, r, "unknown sort: "+sortVal)
 		return
 	}
 
@@ -101,14 +101,14 @@ func (app *application) listDishes(w http.ResponseWriter, r *http.Request) {
 func (app *application) showDish(w http.ResponseWriter, r *http.Request) {
 	id, err := readID(r)
 	if err != nil {
-		app.notFound(w, "dish not found")
+		app.notFound(w, r, "dish not found")
 		return
 	}
 
 	dish, err := app.dishes.ByID(id)
 	switch {
 	case errors.Is(err, menu.ErrNotFound):
-		app.notFound(w, "dish not found")
+		app.notFound(w, r, "dish not found")
 	case err != nil:
 		app.handleError(w, r, err)
 	default:

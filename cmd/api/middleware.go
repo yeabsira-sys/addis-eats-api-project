@@ -110,9 +110,6 @@ func (rl *rateLimiter) cleanupOldClients() {
 	}
 }
 
-
-
-
 // Global per-client rate limit middleware (2 req/sec, burst allowance 4)
 func (app *application) rateLimit(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

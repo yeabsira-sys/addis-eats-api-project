@@ -7,13 +7,11 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strconv"
-	"strings"
-	"sync"
 	"syscall"
 	"time"
 
 	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/auth"
+	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/jobs"
 	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/menu"
 	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/notify"
 	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/order"
@@ -21,18 +19,6 @@ import (
 	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/stream"
 	"github.com/IBT-MERN-STACK/addis-eats-backend/internal/user"
 )
-
-type config struct {
-	addr      string
-	env       string
-	origins   []string
-	uploadDir string
-	smtpHost  string
-	smtpPort  int
-	smtpUser  string
-	smtpPass  string
-	smtpFrom  string
-}
 
 type application struct {
 	config   config
@@ -46,53 +32,19 @@ type application struct {
 	notifier notify.Notifier
 	hub      *stream.Hub
 	tickets  *stream.TicketStore
-	wg       sync.WaitGroup
+	pool     *jobs.Pool
 }
 
 func main() {
-	env := os.Getenv("ENV")
-	if env == "" {
-		env = "development"
-	}
-
-	addr := os.Getenv("API_ADDR")
-	if addr == "" {
-		addr = ":8080"
-	}
-
-	rawOrigins := os.Getenv("CORS_ORIGINS")
-	if rawOrigins == "" {
-		rawOrigins = "http://localhost:3000"
-	}
-
-	jwtSecret := os.Getenv("JWT_SECRET")
-	if jwtSecret == "" {
-		jwtSecret = "supersecretjwtsecret"
-	}
-
-	uploadDir := os.Getenv("UPLOAD_DIR")
-	if uploadDir == "" {
-		uploadDir = "./uploads"
-	}
-
-	smtpHost := os.Getenv("SMTP_HOST")
-	if smtpHost == "" {
-		smtpHost = "localhost"
-	}
-
-	smtpPortStr := os.Getenv("SMTP_PORT")
-	smtpPort, _ := strconv.Atoi(smtpPortStr)
-	if smtpPort == 0 {
-		smtpPort = 1025
-	}
-
-	smtpFrom := os.Getenv("SMTP_SENDER")
-	if smtpFrom == "" {
-		smtpFrom = "no-reply@addiseats.et"
+	cfg, err := loadConfig()
+	if err != nil {
+		// Configuration fails loudly, naming the missing or invalid variable.
+		slog.Error("configuration error", "err", err)
+		os.Exit(1)
 	}
 
 	var handler slog.Handler
-	if env == "development" {
+	if cfg.env == "development" {
 		handler = slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})
 	} else {
 		handler = slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})
@@ -100,7 +52,7 @@ func main() {
 	logger := slog.New(handler)
 
 	var notifier notify.Notifier
-	smtpNotifier, err := notify.NewSMTPNotifier(smtpHost, smtpPort, os.Getenv("SMTP_USER"), os.Getenv("SMTP_PASS"), smtpFrom, logger)
+	smtpNotifier, err := notify.NewSMTPNotifier(cfg.smtp.host, cfg.smtp.port, cfg.smtp.user, cfg.smtp.pass, cfg.smtp.sender, logger)
 	if err != nil {
 		logger.Warn("failed to initialize SMTP notifier, falling back to LogNotifier", "err", err)
 		notifier = notify.NewLogNotifier(logger)
@@ -108,30 +60,24 @@ func main() {
 		notifier = smtpNotifier
 	}
 
+	// Composition root: every dependency is constructed here, once.
 	app := &application{
-		config: config{
-			addr:      addr,
-			env:       env,
-			origins:   strings.Split(rawOrigins, ","),
-			uploadDir: uploadDir,
-			smtpHost:  smtpHost,
-			smtpPort:  smtpPort,
-			smtpFrom:  smtpFrom,
-		},
+		config:   cfg,
 		logger:   logger,
 		dishes:   menu.NewMemoryStore(),
 		orders:   order.NewMemoryStore(),
 		users:    user.NewMemoryStore(),
-		tokens:   auth.NewTokenService(jwtSecret),
+		tokens:   auth.NewTokenService(cfg.jwtSecret),
 		limiter:  newRateLimiter(),
-		files:    storage.NewLocalStore(uploadDir),
+		files:    storage.NewLocalStore(cfg.uploadDir),
 		notifier: notifier,
 		hub:      stream.NewHub(),
 		tickets:  stream.NewTicketStore(),
+		pool:     jobs.New(cfg.workers, cfg.queueSize, logger),
 	}
 
 	srv := &http.Server{
-		Addr:         addr,
+		Addr:         cfg.addr,
 		Handler:      app.routes(),
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
@@ -156,16 +102,20 @@ func main() {
 		}
 
 		logger.Info("completing background tasks...")
-		app.wg.Wait()
+		if err := app.pool.Shutdown(ctx); err != nil {
+			shutdownError <- err
+			return
+		}
 		shutdownError <- nil
 	}()
 
 	logger.Info(
 		"starting server",
-		"addr", addr,
-		"env", env,
+		"addr", cfg.addr,
+		"env", cfg.env,
 		"version", "1.0.0",
-		"upload_dir", uploadDir,
+		"upload_dir", cfg.uploadDir,
+		"ai_enabled", cfg.ai.enabled,
 	)
 
 	err = srv.ListenAndServe()

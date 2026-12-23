@@ -44,7 +44,7 @@ func (app *application) login(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&in); err != nil {
-		app.badRequest(w, "malformed JSON payload")
+		app.badRequest(w, r, "malformed JSON payload")
 		return
 	}
 
@@ -92,7 +92,7 @@ func (app *application) refresh(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&in); err != nil || in.RefreshToken == "" {
-		app.badRequest(w, "refresh_token is required")
+		app.badRequest(w, r, "refresh_token is required")
 		return
 	}
 

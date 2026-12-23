@@ -102,7 +102,7 @@ func (app *application) routes() http.Handler {
 }
 
 func (app *application) notFoundRoute(w http.ResponseWriter, r *http.Request) {
-	app.notFound(w, "the requested resource was not found")
+	app.notFound(w, r, "the requested resource was not found")
 }
 
 func (app *application) health(w http.ResponseWriter, r *http.Request) {
@@ -117,10 +117,15 @@ func (app *application) health(w http.ResponseWriter, r *http.Request) {
 
 func (app *application) metrics(w http.ResponseWriter, r *http.Request) {
 	openConns, droppedTotal := app.hub.Metrics()
+	var poolMetrics any
+	if app.pool != nil {
+		poolMetrics = app.pool.Metrics()
+	}
 	writeJSON(w, http.StatusOK, envelope{
 		"data": map[string]any{
 			"open_connections": openConns,
 			"dropped_clients":  droppedTotal,
+			"jobs":             poolMetrics,
 		},
 	})
 }
